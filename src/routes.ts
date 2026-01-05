@@ -1,4 +1,4 @@
-import { getGXJsonString, getMaster } from "~/kv"
+import { getGXJsonString, getMaster, getGXGzip } from "~/kv"
 import { getXMaster } from "~/api/master"
 
 export enum ApiTypes {
@@ -22,56 +22,66 @@ export async function constructResponse(apiType: ApiTypes, env: Env): Promise<Re
   }
   switch (apiType) {
     case ApiTypes.master:
-      const master = await getGXJsonString(env, "GXMaster")
+      const master = await getGXGzip(env, "GXMaster")
       if (master) {
         return new Response(master, {
+          encodeBody: "manual",
           headers: {
             ...headers,
-            "Cache-Control": "public, max-age=150, s-maxage=600"
+            "Cache-Control": "public, max-age=150, s-maxage=600",
+            "Content-Encoding": "gzip",
           }
         })
       }
       break
     case ApiTypes.csprt:
-      const csprt = await getGXJsonString(env, "GXSupportCard")
-      if (csprt) {
-        return new Response(csprt, {
+      const csprtBuffer = await getGXGzip(env, "GXSupportCard")
+      if (csprtBuffer) {
+        return new Response(csprtBuffer, {
+          encodeBody: "manual",
           headers: {
             ...headers,
-            "Cache-Control": "public, max-age=150, s-maxage=600"
+            "Cache-Control": "public, max-age=150, s-maxage=600",
+            "Content-Encoding": "gzip",
           }
         })
       }
       break
     case ApiTypes.cidol:
-      const cidol = await getGXJsonString(env, "GXIdolCard")
-      if (cidol) {
-        return new Response(cidol, {
+      const cidolBuffer = await getGXGzip(env, "GXIdolCard")
+      if (cidolBuffer) {
+        return new Response(cidolBuffer, {
+          encodeBody: "manual",
           headers: {
             ...headers,
-            "Cache-Control": "public, max-age=150, s-maxage=600"
+            "Cache-Control": "public, max-age=150, s-maxage=600",
+            "Content-Encoding": "gzip",
           }
         })
       }
       break
     case ApiTypes.pcard:
-      const pcard = await getGXJsonString(env, "GXProduceCard")
+      const pcard = await getGXGzip(env, "GXProduceCard")
       if (pcard) {
         return new Response(pcard, {
+          encodeBody: "manual",
           headers: {
             ...headers,
-            "Cache-Control": "public, max-age=150, s-maxage=600"
+            "Cache-Control": "public, max-age=150, s-maxage=600",
+            "Content-Encoding": "gzip",
           }
         })
       }
       break
     case ApiTypes.memory:
-      const memoryInspector = await getGXJsonString(env, "GXMemory")
+      const memoryInspector = await getGXGzip(env, "GXMemory")
       if (memoryInspector) {
         return new Response(memoryInspector, {
+          encodeBody: "manual",
           headers: {
             ...headers,
-            "Cache-Control": "public, max-age=600, s-maxage=3600"
+            "Cache-Control": "public, max-age=150, s-maxage=600",
+            "Content-Encoding": "gzip",
           }
         })
       }

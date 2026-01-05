@@ -5,6 +5,15 @@ import { promisify } from 'node:util';
 
 const gunzip = promisify(zlib.gunzip);
 
+export async function getGXGzip(env: Env, key: string): Promise<ArrayBuffer | null> {
+  const buf = await env.GKMS_KV.get(key, { type: "arrayBuffer" })
+  if (!buf) {
+    console.error(`${key} is null in KV`)
+    return null
+  }
+  return buf
+}
+
 export async function getGXJsonString(env: Env, key: string): Promise<string | null> {
   const buf = await env.GKMS_KV.get(key, { type: "arrayBuffer" })
   if (!buf) {

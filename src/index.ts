@@ -116,12 +116,18 @@ export default {
 		}
 
 		// get cache from cache storage
-		const cacheKey = new Request(url.toString(), request)
+		const cacheKey = new Request(url.toString())
 		const cache = caches.default
 		let response = await cache.match(cacheKey)
 		if (response) {
 			console.log(`Cache hit for: ${request.url}.`)
-			return response
+			const resp = new Response(response.body, {
+				status: response.status,
+				headers: response.headers,
+				encodeBody: "manual"
+			})
+			resp.headers.set("Content-Encoding", "gzip")
+			return resp
 		}
 
 		response = await constructResponse(apiType, env)
